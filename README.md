@@ -1,4 +1,4 @@
-# Data Count (v1)
+# Data Count
 
 Um app de terminal em Python, com visual ASCII (fundo preto, texto e
 linhas em branco), que conta a quantidade de dados (imagens, vídeos,
