@@ -1,8 +1,8 @@
 # Data Count
 
 CLI de terminal em Python (visual ASCII, fundo preto e texto/linhas brancos)
-que conta **quantas imagens** existem dentro de uma pasta (e todas as suas
-sub-pastas) e **quanto espaço elas ocupam** no computador.
+que conta **quantas imagens, vídeos e áudios** existem dentro de uma pasta (e
+todas as suas sub-pastas) e **quanto espaço eles ocupam** no computador.
 
 Você **arrasta a pasta para dentro do terminal e a contagem começa sozinha** –
 não precisa apertar ENTER.
@@ -18,11 +18,11 @@ python3 data_count.py
 Depois é só arrastar uma pasta (ou várias de uma vez) do gerenciador de
 arquivos para a janela do terminal. O painel mostra, ao vivo:
 
-- **Imagens** – quantidade encontrada
-- **Tamanho** – soma do tamanho dos arquivos de imagem
-- **No disco** – espaço realmente alocado (Linux/macOS)
+- **Imagens**, **Vídeos** e **Áudios** – quantidade e tamanho de cada categoria
+- **Mídia** – soma das três categorias
+- **No disco** – espaço realmente alocado pela mídia (Linux/macOS)
 - Pastas, total de arquivos e tempo
-- Detalhe por formato (jpg, png, webp...) no resultado final
+- Detalhe por formato (jpg, mp4, mp3...) no resultado final
 
 Depois do resultado o app já fica esperando a próxima pasta. Digite `q`
 (ou Ctrl+D) para sair; Ctrl+C durante a contagem mostra o resultado parcial.
@@ -46,7 +46,13 @@ Também dá para colar/digitar o caminho e apertar ENTER.
 
 ## Formatos reconhecidos
 
-jpg, jpeg, jfif, png, gif, bmp, tiff, tif, webp, avif, svg, heic, heif, ico,
-psd, raw, cr2, cr3, nef, arw, dng, orf, rw2
+- **Imagens**: jpg, jpeg, jfif, png, gif, bmp, tiff, tif, webp, avif, svg, heic,
+  heif, ico, psd, raw, cr2, cr3, nef, arw, dng, orf, rw2
+- **Vídeos**: mp4, mkv, avi, mov, wmv, flv, webm, m4v, mpg, mpeg, 3gp, vob,
+  mts, m2ts, ogv
+- **Áudios**: mp3, wav, flac, aac, ogg, oga, m4a, wma, aiff, aif, alac, opus,
+  mid, midi, amr
 
-(edite `IMAGE_EXT` em `data_count.py` para incluir outros)
+`.ts` não é contado como vídeo, para não confundir com arquivos TypeScript.
+Para incluir outros formatos, edite `IMAGE_EXT`, `VIDEO_EXT` ou `AUDIO_EXT`
+em `data_count.py`.
