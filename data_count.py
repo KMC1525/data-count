@@ -419,7 +419,7 @@ def panel(paths, stats, current=None, final=False):
     lines.append(row(f"Imagens      : {fmt_int(stats.images)}", bold=True))
     lines.append(row(f"Tamanho      : {fmt_size(stats.image_bytes)}", bold=True))
     if stats.has_disk:
-        lines.append(row(f"No disco      : {fmt_size(stats.image_disk)}"))
+        lines.append(row(f"No disco     : {fmt_size(stats.image_disk)}"))
     lines.append(border("-"))
     lines.append(row(f"Pastas       : {fmt_int(stats.folders)}"))
     lines.append(row(f"Arquivos     : {fmt_int(stats.files)}  ({fmt_size(stats.total_bytes)})"))
