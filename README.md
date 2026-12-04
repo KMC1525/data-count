@@ -1,9 +1,11 @@
 # Data Count
 
-Um app de terminal em Python, com visual ASCII (fundo preto, texto e
-linhas em branco), que conta a quantidade de dados (imagens, vídeos,
-áudios e pastas) dentro de uma pasta principal e todas as suas
-sub-pastas.
+CLI de terminal em Python (visual ASCII, fundo preto e texto/linhas brancos)
+que conta **quantas imagens** existem dentro de uma pasta (e todas as suas
+sub-pastas) e **quanto espaço elas ocupam** no computador.
+
+Você **arrasta a pasta para dentro do terminal e a contagem começa sozinha** –
+não precisa apertar ENTER.
 
 ## Como rodar
 
@@ -13,26 +15,38 @@ Requer apenas Python 3 (nenhuma dependência externa).
 python3 data_count.py
 ```
 
-Cole o caminho da pasta principal quando for solicitado. O app vai
-varrer recursivamente todas as sub-pastas e mostrar:
+Depois é só arrastar uma pasta (ou várias de uma vez) do gerenciador de
+arquivos para a janela do terminal. O painel mostra, ao vivo:
 
-- Images
-- Videos
-- Audios
-- Other (arquivos não categorizados)
-- Folders
-- Total (soma de todos os arquivos)
+- **Imagens** – quantidade encontrada
+- **Tamanho** – soma do tamanho dos arquivos de imagem
+- **No disco** – espaço realmente alocado (Linux/macOS)
+- Pastas, total de arquivos e tempo
+- Detalhe por formato (jpg, png, webp...) no resultado final
 
-Digite `q` a qualquer momento para sair.
+Depois do resultado o app já fica esperando a próxima pasta. Digite `q`
+(ou Ctrl+D) para sair; Ctrl+C durante a contagem mostra o resultado parcial.
 
-## Categorias reconhecidas
+### Outras formas de usar
 
-- **Imagens**: jpg, jpeg, png, gif, bmp, tiff, tif, webp, svg, heic, heif, ico, raw, psd
-- **Vídeos**: mp4, mkv, avi, mov, wmv, flv, webm, m4v, mpg, mpeg, 3gp, ts, vob
-- **Áudios**: mp3, wav, flac, aac, ogg, m4a, wma, aiff, alac, opus, mid, midi
+```bash
+python3 data_count.py ~/Fotos            # conta direto e sai
+python3 data_count.py ~/Fotos ~/Desktop  # soma várias pastas
+```
 
-## Próximos passos (ideias para v2)
+No Windows também dá para arrastar a pasta em cima do arquivo `data_count.py`.
 
-- Exportar o resultado para CSV/TXT
-- Barra de progresso durante o scan
-- Filtro por extensão customizada
+## Como o "arrastar e soltar" funciona
+
+Ao soltar um item no terminal, ele cola o caminho como texto. O app detecta
+essa colagem (via *bracketed paste*, ou por uma rajada de texto seguida de uma
+pausa) e inicia a contagem. Caminhos com espaços, entre aspas, `file://` e
+vários itens de uma vez são entendidos. Links simbólicos não são seguidos.
+Também dá para colar/digitar o caminho e apertar ENTER.
+
+## Formatos reconhecidos
+
+jpg, jpeg, jfif, png, gif, bmp, tiff, tif, webp, avif, svg, heic, heif, ico,
+psd, raw, cr2, cr3, nef, arw, dng, orf, rw2
+
+(edite `IMAGE_EXT` em `data_count.py` para incluir outros)
