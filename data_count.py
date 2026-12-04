@@ -2,8 +2,9 @@
 """
 Data Count
 ----------
-CLI de terminal (ASCII) que conta quantas imagens existem dentro de uma ou
-mais pastas (e sub-pastas) e quanto espaco elas ocupam no computador.
+CLI de terminal (ASCII) que conta quantas imagens, videos e audios existem
+dentro de uma ou mais pastas (e sub-pastas) e quanto espaco eles ocupam no
+computador.
 
 Como usar:
     python3 data_count.py                 # abre o app e espera voce arrastar
@@ -62,7 +63,7 @@ def clear_screen():
 
 
 # ---------------------------------------------------------------------------
-# EXTENSOES DE IMAGEM
+# CATEGORIAS DE MIDIA
 # ---------------------------------------------------------------------------
 
 IMAGE_EXT = {
@@ -70,6 +71,25 @@ IMAGE_EXT = {
     ".webp", ".avif", ".svg", ".heic", ".heif", ".ico", ".psd",
     ".raw", ".cr2", ".cr3", ".nef", ".arw", ".dng", ".orf", ".rw2",
 }
+
+# ".ts" fica de fora de proposito: em pastas de codigo e TypeScript.
+VIDEO_EXT = {
+    ".mp4", ".mkv", ".avi", ".mov", ".wmv", ".flv", ".webm", ".m4v",
+    ".mpg", ".mpeg", ".3gp", ".vob", ".mts", ".m2ts", ".ogv",
+}
+
+AUDIO_EXT = {
+    ".mp3", ".wav", ".flac", ".aac", ".ogg", ".oga", ".m4a", ".wma",
+    ".aiff", ".aif", ".alac", ".opus", ".mid", ".midi", ".amr",
+}
+
+# (chave, rotulo, extensoes) - a ordem e a do painel
+CATEGORIES = (
+    ("images", "Imagens", IMAGE_EXT),
+    ("videos", "Videos", VIDEO_EXT),
+    ("audios", "Audios", AUDIO_EXT),
+)
+EXT_TO_CAT = {ext: key for key, _, exts in CATEGORIES for ext in exts}
 
 # ---------------------------------------------------------------------------
 # HELPERS DE UI
@@ -114,7 +134,7 @@ def banner():
         border("="),
         row(),
         row("D A T A   C O U N T", center=True, bold=True),
-        row("contador de imagens e espaco em disco", center=True),
+        row("imagens, videos e audios: quantidade e espaco", center=True),
         row(),
         border("="),
     ]
@@ -334,9 +354,9 @@ def read_drop(prompt_lines):
 
 class Stats:
     def __init__(self):
-        self.images = 0
-        self.image_bytes = 0
-        self.image_disk = 0       # bytes realmente alocados (so Unix)
+        # categoria -> [quantidade, bytes]
+        self.cat = {key: [0, 0] for key, _, _ in CATEGORIES}
+        self.media_disk = 0       # bytes realmente alocados (so Unix)
         self.files = 0
         self.total_bytes = 0
         self.folders = 0
@@ -346,18 +366,29 @@ class Stats:
         self.started = time.time()
         self.interrupted = False
 
+    @property
+    def media_count(self):
+        return sum(c[0] for c in self.cat.values())
+
+    @property
+    def media_bytes(self):
+        return sum(c[1] for c in self.cat.values())
+
     def add_file(self, name, st):
         self.files += 1
         self.total_bytes += st.st_size
         ext = os.path.splitext(name)[1].lower()
-        if ext in IMAGE_EXT:
-            self.images += 1
-            self.image_bytes += st.st_size
-            if self.has_disk:
-                self.image_disk += st.st_blocks * 512
-            e = self.by_ext.setdefault(ext, [0, 0])
-            e[0] += 1
-            e[1] += st.st_size
+        key = EXT_TO_CAT.get(ext)
+        if key is None:
+            return
+        c = self.cat[key]
+        c[0] += 1
+        c[1] += st.st_size
+        if self.has_disk:
+            self.media_disk += st.st_blocks * 512
+        e = self.by_ext.setdefault(ext, [0, 0])
+        e[0] += 1
+        e[1] += st.st_size
 
 
 def scan(paths, on_tick):
@@ -416,10 +447,13 @@ def panel(paths, stats, current=None, final=False):
     if len(paths) > 3:
         lines.append(row(f"  (+{len(paths) - 3} itens)"))
     lines.append(border("-"))
-    lines.append(row(f"Imagens      : {fmt_int(stats.images)}", bold=True))
-    lines.append(row(f"Tamanho      : {fmt_size(stats.image_bytes)}", bold=True))
+    for key, label, _ in CATEGORIES:
+        count, size = stats.cat[key]
+        lines.append(row(f"{label:<8}: {fmt_int(count):>9}  {fmt_size(size):>12}", bold=True))
+    lines.append(border("-"))
+    lines.append(row(f"{'Midia':<8}: {fmt_int(stats.media_count):>9}  {fmt_size(stats.media_bytes):>12}", bold=True))
     if stats.has_disk:
-        lines.append(row(f"No disco     : {fmt_size(stats.image_disk)}"))
+        lines.append(row(f"No disco: {'':>9}  {fmt_size(stats.media_disk):>12}"))
     lines.append(border("-"))
     lines.append(row(f"Pastas       : {fmt_int(stats.folders)}"))
     lines.append(row(f"Arquivos     : {fmt_int(stats.files)}  ({fmt_size(stats.total_bytes)})"))
